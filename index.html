@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: black; overflow: hidden; font-family: sans-serif; }
+        
+        /* Matrix Background */
+        canvas { display: block; position: fixed; top: 0; left: 0; z-index: 1; opacity: 0.5; }
+        
+        #container { position: relative; z-index: 2; height: 100vh; display: flex; justify-content: center; align-items: center; }
+        
+        /* Text Exploding Style */
+        .step-text { position: absolute; color: #ff00ff; font-size: 60px; font-weight: bold; text-shadow: 0 0 20px #ff00ff; opacity: 0; pointer-events: none; }
+        .animate { animation: zoomFade 1.2s ease-in-out forwards; }
+        
+        @keyframes zoomFade {
+            0% { transform: scale(0.2); opacity: 0; filter: blur(10px); }
+            50% { transform: scale(1.1); opacity: 1; filter: blur(0px); }
+            100% { transform: scale(1.5); opacity: 0; filter: blur(5px); }
+        }
+
+        /* Final Screen Layout and Ratio Fix */
+        #final-screen { display: none; position: relative; z-index: 3; text-align: center; width: 90%; max-width: 400px; }
+        
+        /* GIF Ratio Fix: aspect-ratio and object-fit upayogichu */
+        .gif-container {
+            width: 100%; max-width: 250px; /* Adjust GIF max width */
+            margin: 0 auto 15px auto;
+            aspect-ratio: 16/9; /* Set correct aspect ratio (e.g., 16:9 for landscape, 1:1 for square) */
+            border-radius: 12px; overflow: hidden;
+        }
+        
+        .celebration-gif { width: 100%; height: 100%; object-fit: contain; /* Corrects aspect ratio issues */ }
+        
+        .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        
+        .photo-slot { width: 100%; aspect-ratio: 1/1; border: 2px solid #ff00ff; border-radius: 10px; overflow: hidden; background: #222; }
+        
+        .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+    </style>
+</head>
+<body>
+    <canvas id="matrix"></canvas>
+    <div id="container">
+        <div class="step-text" id="t1">1</div>
+        <div class="step-text" id="t2">2</div>
+        <div class="step-text" id="t3">3</div>
+        <div class="step-text" id="t4">HAPPY</div>
+        <div class="step-text" id="t5">BIRTHDAY</div>
+        <div class="step-text" id="t6">TO MY</div>
+        <div class="step-text" id="t7">SISTER</div>
+        
+        <div id="final-screen">
+            <div class="gif-container">
+                <img src="./birthday.gif" class="celebration-gif" alt="Birthday Celebration">
+            </div>
+            
+            <div class="photo-grid">
+                <div class="photo-slot"><img src="./sis1.jpg"></div>
+                <div class="photo-slot"><img src="./sis2.jpg"></div>
+                <div class="photo-slot"><img src="./sis3.jpg"></div>
+                <div class="photo-slot"><img src="./sis4.jpg"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const letters = "HAPPYBIRTHDAYSISTER";
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.1)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#ff00ff"; ctx.font = fontSize + "px monospace";
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters[Math.floor(Math.random() * letters.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 35);
+        let current = 1;
+        function playSequence() {
+            if (current <= 7) {
+                document.getElementById('t' + current).classList.add('animate');
+                setTimeout(() => { current++; playSequence(); }, 1200);
+            } else {
+                setTimeout(() => { document.getElementById('final-screen').style.display = 'block'; }, 500);
+            }
+        }
+        window.onload = () => { setTimeout(playSequence, 500); };
+    </script>
+</body>
+</html>
